@@ -3076,10 +3076,100 @@ def build_segments(words, language_code=None):
             continue
 
         # --------------------------------------------------------
-        # No natural boundary can safely be found.
+        # LAST-RESORT GRAMMATICALLY SAFE COMMA RECOVERY
         #
-        # Fall back to the existing hard-boundary selection.
-        # This is only used when absolutely necessary.
+        # The normal boundary classifier requires COMMA_PAUSE
+        # (0.35 sec). In an emergency hard-limit situation, a
+        # comma can still be a useful boundary when its pause is
+        # slightly shorter, provided comma_is_grammatically_safe()
+        # confirms that the following words do not form an
+        # incomplete grammatical continuation.
+        #
+        # This is deliberately restricted to this final fallback.
+        # It does NOT change normal phrase-boundary selection.
+        # --------------------------------------------------------
+
+        FALLBACK_COMMA_MIN_DURATION = PREFERRED_MIN_DURATION
+
+        fallback_comma_candidates = []
+
+        for j in range(
+            start_index,
+            sentence_end
+        ):
+
+            candidate_duration = duration(
+                start_index,
+                j
+            )
+
+            if (
+                candidate_duration
+                < FALLBACK_COMMA_MIN_DURATION
+                or
+                candidate_duration
+                > HARD_MAX_DURATION
+            ):
+                continue
+
+            if not is_comma_word(words[j]["word"]):
+                continue
+
+            # Reuse the existing grammatical safety rules.
+            # This includes the stricter pause requirement before
+            # coordinating conjunctions such as "and" and "but".
+            if not comma_is_grammatically_safe(j):
+                continue
+
+            fallback_comma_candidates.append({
+                "index": j,
+                "duration": candidate_duration,
+                "pause": pause_after(j)
+            })
+
+        if fallback_comma_candidates:
+
+            # Prefer a useful phrase duration near the existing
+            # 12-second target. If durations are equally suitable,
+            # prefer the stronger pause.
+            fallback_comma_candidates.sort(
+                key=lambda candidate: (
+                    abs(
+                        candidate["duration"]
+                        - TARGET_DURATION
+                    ),
+                    -candidate["pause"],
+                    candidate["index"]
+                )
+            )
+
+            fallback_boundary = (
+                fallback_comma_candidates[0]["index"]
+            )
+
+            print(
+                "Using last-resort safe comma boundary: "
+                f"{words[fallback_boundary]['word']} "
+                f"at {duration(start_index, fallback_boundary):.2f} sec"
+            )
+
+            segment = create_segment(
+                start_index,
+                fallback_boundary
+            )
+
+            if segment:
+                segments.append(segment)
+
+            start_index = (
+                fallback_boundary + 1
+            )
+
+            continue
+
+        # --------------------------------------------------------
+        # No natural or grammatically safe comma boundary can be
+        # found. Retain the original hard-boundary selection.
         # --------------------------------------------------------
 
         forced_boundary = choose_boundary(
