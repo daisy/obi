@@ -3,7 +3,10 @@ import sys
 import json
 import time
 
-from phrase_segmentation_language import is_sentence_ending_word
+from phrase_segmentation_language import (
+    is_sentence_ending_word,
+    language_key,
+)
 
 # ------------------------------------------
 # Parse command line
@@ -494,9 +497,9 @@ def transcribe_file(
 
                 # English-only grammatical hints. Other languages still use
                 # punctuation, pauses and duration limits below.
-                is_english = (
-                    (BOOK_LANGUAGE or "").lower().split("-")[0] == "en"
-                )
+                # Use WhisperX's detected language for this file. This also
+                # enables English rules when the book language is Auto Detect.
+                is_english = language_key(detected_language) == "en"
 
                 ENGLISH_CONTINUATION_STARTERS = {
                     "and", "but", "or", "so", "yet", "because",
@@ -788,6 +791,98 @@ def transcribe_file(
                     return merged
 
                 phrases = merge_short_phrases(phrases)
+
+                def merge_english_continuations(phrase_list):
+                    """
+                    Rejoin an English phrase that was split immediately
+                    before a continuation word such as 'and'.
+
+                    This is deliberately conservative:
+                    - English only.
+                    - The previous phrase must not end a sentence (using the
+                      shared abbreviation-aware sentence-end helper).
+                    - The next phrase must begin with a known continuation.
+                    - The pause between phrases must be no more than 0.6 sec.
+                    - Combined aligned-word duration must stay within the
+                      existing 18-second hard limit.
+
+                    Word-level timestamps are copied unchanged.
+                    """
+                    if not is_english or len(phrase_list) <= 1:
+                        return phrase_list
+
+                    merged = []
+
+                    for phrase in phrase_list:
+                        if not merged:
+                            merged.append(phrase)
+                            continue
+
+                        previous = merged[-1]
+                        previous_words = previous.get("words", [])
+                        next_words = phrase.get("words", [])
+
+                        if not previous_words or not next_words:
+                            merged.append(phrase)
+                            continue
+
+                        previous_ends_sentence = is_sentence_ending_word(
+                            previous_words,
+                            len(previous_words) - 1,
+                            detected_language,
+                            SENTENCE_ENDINGS
+                        )
+
+                        next_starts_with_continuation = (
+                            token_lower(next_words[0].get("word", ""))
+                            in ENGLISH_CONTINUATION_STARTERS
+                        )
+
+                        pause = (
+                            float(next_words[0]["start"]) -
+                            float(previous_words[-1]["end"])
+                        )
+
+                        combined_duration = (
+                            float(next_words[-1]["end"]) -
+                            float(previous_words[0]["start"])
+                        )
+
+                        should_merge = (
+                            not previous_ends_sentence
+                            and next_starts_with_continuation
+                            and pause <= 0.6
+                            and combined_duration <= HARD_MAX_PHRASE_SECONDS
+                        )
+
+                        if not should_merge:
+                            merged.append(phrase)
+                            continue
+
+                        previous_word_count = len(previous_words)
+                        next_word_count = len(next_words)
+                        total_word_count = previous_word_count + next_word_count
+
+                        previous["text"] = (
+                            previous["text"].rstrip() + " " +
+                            phrase["text"].lstrip()
+                        )
+                        previous["end"] = phrase["end"]
+                        previous["words"].extend(next_words)
+                        previous["confidence"] = round(
+                            (
+                                previous["confidence"] * previous_word_count
+                                + phrase["confidence"] * next_word_count
+                            ) / max(1, total_word_count),
+                            3
+                        )
+
+                    for index, phrase in enumerate(merged, start=1):
+                        phrase["phraseId"] = f"p{index}"
+
+                    return merged
+
+                phrases = merge_english_continuations(phrases)
 
                 # ---------------------------------------------------
                 # FINAL JSON
