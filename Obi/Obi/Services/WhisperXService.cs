@@ -511,22 +511,10 @@ namespace Obi.Services
                 in result.Phrases)
             {
 
-                double phraseStart =
-                        phrase.Words.Count > 0
-                            ? phrase.Words.Min(
-                                w => w.Start)
-                            : phrase.Start;
-
-                // Python already applies phrase-start padding. Do not subtract
-                // another 150 ms here; that can pull this phrase into the
-                // previous phrase's audio.
-                phraseStart = Math.Max(0, phraseStart);
-
-                double phraseEnd =
-                        phrase.Words.Count > 0
-                            ? phrase.Words.Max(
-                                w => w.End)
-                            : phrase.End;
+                // Preserve the phrase-level boundaries calculated by Python.
+                // Word timestamps are copied separately below and remain unchanged.
+                double phraseStart = Math.Max(0, phrase.Start);
+                double phraseEnd = phrase.End;
                 TranscriptSegment segment =
                     new()
                     {
@@ -582,8 +570,15 @@ namespace Obi.Services
                     $"Last phrase extended to audio end: {audioDuration.TotalSeconds:F3}");
             }
 
-            List<SilenceRegion> silences =
-                await AudioSilenceDetector.DetectAsync(audioFile);
+            // Legacy C# silence-boundary adjustment is retained below as a fallback.
+            // Keep this disabled by default: Python has already calculated the shared
+            // phrase boundaries, and recalculating them here can overwrite those values.
+            bool useLegacySilenceBoundaryAdjustment = false;
+
+            if (useLegacySilenceBoundaryAdjustment)
+            {
+                List<SilenceRegion> silences =
+                    await AudioSilenceDetector.DetectAsync(audioFile);
 
             progress?.Report($"Detected {silences.Count} silence regions");
 
@@ -680,6 +675,8 @@ namespace Obi.Services
 
                 current.End = boundary;
                 next.Start = boundary;
+            }
+
             }
 
             foreach (var s in segments)

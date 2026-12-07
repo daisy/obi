@@ -884,6 +884,49 @@ def transcribe_file(
 
                 phrases = merge_english_continuations(phrases)
 
+                def divide_silence_between_phrases(phrase_list):
+                    """
+                    Divide every positive gap between consecutive phrases
+                    equally between the two phrase audio clips.
+
+                    Only phrase-level audio boundaries are adjusted. Word
+                    timestamps, phrase text and confidence remain unchanged.
+                    The first phrase start and final phrase end retain their
+                    existing outer padding.
+
+                    If aligned words overlap, keep the existing padded
+                    boundaries rather than moving a boundary into spoken audio.
+                    """
+                    for index in range(len(phrase_list) - 1):
+                        previous = phrase_list[index]
+                        following = phrase_list[index + 1]
+
+                        previous_words = previous.get("words", [])
+                        following_words = following.get("words", [])
+
+                        if not previous_words or not following_words:
+                            continue
+
+                        previous_word_end = float(previous_words[-1]["end"])
+                        following_word_start = float(following_words[0]["start"])
+
+                        available_silence = following_word_start - previous_word_end
+
+                        # A positive gap can be divided without cutting into
+                        # either phrase's aligned speech.
+                        if available_silence >= 0:
+                            shared_boundary = (
+                                previous_word_end + available_silence / 2.0
+                            )
+                            shared_boundary = round(shared_boundary, 3)
+
+                            previous["end"] = shared_boundary
+                            following["start"] = shared_boundary
+
+                    return phrase_list
+
+                phrases = divide_silence_between_phrases(phrases)
+
                 # ---------------------------------------------------
                 # FINAL JSON
                 # ---------------------------------------------------
