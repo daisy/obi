@@ -537,7 +537,8 @@ public bool Project_ImportNCCFileWithWindows1252Encoding ; // useful for importi
             settings.Audio_DeleteFollowingPhrasesWhilePreviewBeforeRecording = true;
             //post Obi 5.0
             settings.AzureVoices = new List<string>();
-            settings.Audio_TODOPSecialCase = false; 
+            settings.Audio_TODOPSecialCase = false;
+            settings.Project_LimitRecentProjects = true;
             settings.SplitPhrasesWhisperAI = false;
             // Obi 6.0 Beta 2
             settings.AIEngineSelected = TranscriptionEngine.Parakeet;

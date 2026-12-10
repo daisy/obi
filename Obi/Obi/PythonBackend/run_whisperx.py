@@ -886,8 +886,9 @@ def transcribe_file(
 
                 def divide_silence_between_phrases(phrase_list):
                     """
-                    Divide every positive gap between consecutive phrases
-                    equally between the two phrase audio clips.
+                    Allocate 60% of each positive inter-phrase silence gap
+                    to the previous phrase as trailing silence, and 40% to
+                    the following phrase as leading silence.
 
                     Only phrase-level audio boundaries are adjusted. Word
                     timestamps, phrase text and confidence remain unchanged.
@@ -897,6 +898,8 @@ def transcribe_file(
                     If aligned words overlap, keep the existing padded
                     boundaries rather than moving a boundary into spoken audio.
                     """
+                    PREVIOUS_PHRASE_SILENCE_SHARE = 0.60
+
                     for index in range(len(phrase_list) - 1):
                         previous = phrase_list[index]
                         following = phrase_list[index + 1]
@@ -912,11 +915,12 @@ def transcribe_file(
 
                         available_silence = following_word_start - previous_word_end
 
-                        # A positive gap can be divided without cutting into
-                        # either phrase's aligned speech.
+                        # Allocate 60% of a positive gap to the previous
+                        # phrase and the remaining 40% to the following phrase.
                         if available_silence >= 0:
                             shared_boundary = (
-                                previous_word_end + available_silence / 2.0
+                                previous_word_end
+                                + available_silence * PREVIOUS_PHRASE_SILENCE_SHARE
                             )
                             shared_boundary = round(shared_boundary, 3)
 

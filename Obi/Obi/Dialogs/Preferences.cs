@@ -2149,7 +2149,7 @@ m_cb_ChooseFont.Visible = false;
                     mSettings.Project_MaximumPhrasesSelectLimit = true;
                     mSettings.Project_ReadOnlyMode = false;
                     mSettings.Project_DisplayWarningsForSectionDelete = false;
-                    mSettings.Project_LimitRecentProjects = false;          
+                    mSettings.Project_LimitRecentProjects = true;          
                     // UpdateBoolSettings();
                 }
                 else if (Profile == "Intermediate.xml" || Profile == "Intermediate.XML")
@@ -2231,7 +2231,7 @@ m_cb_ChooseFont.Visible = false;
                     mSettings.Project_MaximumPhrasesSelectLimit = true;
                     mSettings.Project_ReadOnlyMode = false;
                     mSettings.Project_DisplayWarningsForSectionDelete = false;
-                    mSettings.Project_LimitRecentProjects = false;
+                    mSettings.Project_LimitRecentProjects = true;
                     // UpdateBoolSettings();
                 }
                 else if (Profile == "Advance.xml" || Profile == "Advance.XML")
@@ -2312,7 +2312,7 @@ m_cb_ChooseFont.Visible = false;
                     mSettings.Project_MaximumPhrasesSelectLimit = true;
                     mSettings.Project_ReadOnlyMode = false;
                     mSettings.Project_DisplayWarningsForSectionDelete = false;
-                    mSettings.Project_LimitRecentProjects = false;
+                    mSettings.Project_LimitRecentProjects = true;
                     // UpdateBoolSettings();
                 }
                 else if (Profile == "Profile-SBS.xml" || Profile == "Profile-SBS.XML")
@@ -2393,7 +2393,7 @@ m_cb_ChooseFont.Visible = false;
                     mSettings.Project_MaximumPhrasesSelectLimit = true;
                     mSettings.Project_ReadOnlyMode = false;
                     mSettings.Project_DisplayWarningsForSectionDelete = false;
-                    mSettings.Project_LimitRecentProjects = false;
+                    mSettings.Project_LimitRecentProjects = true;
                     // UpdateBoolSettings();
 
 
