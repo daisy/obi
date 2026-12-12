@@ -1609,9 +1609,9 @@ def build_segments(words, language_code=None):
         - Avoid false sentence boundaries caused by abbreviations.
         - Avoid weak comma boundaries.
         - Avoid splitting grammatical continuations.
-        - Prefer approximately 8-15 second phrases.
+        - Prefer approximately 4-8 second phrases.
         - Prefer an earlier good boundary over stretching toward
-          the 18-second limit.
+          the 12-second hard limit.
         - Never exceed HARD_MAX_DURATION unless absolutely impossible.
     """
 
@@ -1622,16 +1622,23 @@ def build_segments(words, language_code=None):
     # CONFIGURATION
     # ============================================================
 
-    PREFERRED_MIN_DURATION = 7.0
-    TARGET_DURATION = 12.0
+    PREFERRED_MIN_DURATION = 4.0
+    TARGET_DURATION = 6.0
 
-    SOFT_MAX_DURATION = 15.0
-    HARD_MAX_DURATION = 18.0
+    SOFT_MAX_DURATION = 10.0
+    HARD_MAX_DURATION = 12.0
+
+    # Maximum extension allowed for suitable natural-silence boundaries.
+    NATURAL_EXTENSION_MAX = 3.0
 
     MIN_SEGMENT_DURATION = 3.0
 
     COMMA_PAUSE = 0.35
     STRONG_PAUSE = 0.65
+
+    # Narrow tolerance for a natural pause just below STRONG_PAUSE.
+    # The general 0.65-second threshold remains unchanged.
+    NEAR_STRONG_PAUSE_TOLERANCE = 0.05
 
     # ============================================================
     # CONTINUATION WORDS
@@ -2135,35 +2142,35 @@ def build_segments(words, language_code=None):
         # Duration preference
         # ========================================================
 
-        # Strong preference for the 8-14 second region.
-        if 8.0 <= d <= 14.0:
+        # Strong preference for the 4-8 second region.
+        if 4.0 <= d <= 8.0:
 
             score += 45.0
 
-        elif 7.0 <= d < 8.0:
+        elif 3.0 <= d < 4.0:
 
             score += 28.0
 
-        elif 14.0 < d <= 15.0:
+        elif 8.0 < d <= 10.0:
 
             score += 25.0
 
-        elif 15.0 < d <= 16.5:
+        elif 10.0 < d <= 11.5:
 
             score += 5.0
 
-        elif d > 16.5:
+        elif d > 11.5:
 
             # Do not encourage stretching.
             score -= (
-                d - 16.5
+                d - 11.5
             ) * 12.0
 
         else:
 
             # Short segments are undesirable.
             score -= (
-                7.0 - d
+                4.0 - d
             ) * 10.0
 
         # ========================================================
@@ -2191,7 +2198,7 @@ def build_segments(words, language_code=None):
 
             # A complete sentence in the normal audiobook range
             # should be very attractive.
-            if 7.0 <= d <= 15.0:
+            if 4.0 <= d <= 10.0:
                 score += 20.0
 
         # ========================================================
@@ -2319,9 +2326,9 @@ def build_segments(words, language_code=None):
             3. Stronger pause
             4. Proximity to target duration
 
-        When prefer_early=True, boundaries in the 7-14 second
+        When prefer_early=True, boundaries in the 4-8 second
         range are strongly preferred. This prevents a long sentence
-        from unnecessarily approaching the 18-second hard limit.
+        from unnecessarily approaching the 12-second hard limit.
         """
 
         candidates = collect_boundaries(
@@ -2329,6 +2336,72 @@ def build_segments(words, language_code=None):
             search_end,
             maximum_duration
         )
+
+        # --------------------------------------------------------
+        # Narrow near-threshold natural-pause tolerance.
+        #
+        # Keep the normal STRONG_PAUSE threshold unchanged.
+        # Only consider a gap just below that threshold when the
+        # following word is not a grammatical continuation,
+        # preposition, or article. This lets a clear pause such as
+        # 0.64 sec remain usable without broadly weakening pause
+        # detection or the existing grammatical safeguards.
+        # --------------------------------------------------------
+
+        near_pause_minimum = (
+            STRONG_PAUSE
+            -
+            NEAR_STRONG_PAUSE_TOLERANCE
+        )
+
+        for index in range(
+            phrase_start,
+            search_end + 1
+        ):
+
+            if index >= len(words) - 1:
+                continue
+
+            candidate_duration = duration(
+                phrase_start,
+                index
+            )
+
+            if (
+                candidate_duration < MIN_SEGMENT_DURATION
+                or
+                candidate_duration > maximum_duration
+            ):
+                continue
+
+            pause = pause_after(index)
+
+            if not (
+                near_pause_minimum
+                <= pause
+                < STRONG_PAUSE
+            ):
+                continue
+
+            next_word = normalize_word_text(
+                words[index + 1]["word"]
+            )
+
+            if (
+                next_word in CONTINUATION_WORDS
+                or
+                next_word in COMMON_PREPOSITIONS
+                or
+                next_word in COMMON_ARTICLES
+            ):
+                continue
+
+            candidates.append({
+                "index": index,
+                "type": "pause",
+                "duration": candidate_duration,
+                "score": boundary_base_score("pause")
+            })
 
         if not candidates:
             return None
@@ -2340,7 +2413,7 @@ def build_segments(words, language_code=None):
         if prefer_early:
 
             # ----------------------------------------------------
-            # Primary audiobook range: 7-14 seconds
+            # Primary audiobook range: 4-8 seconds
             # ----------------------------------------------------
 
             preferred = [
@@ -2349,7 +2422,7 @@ def build_segments(words, language_code=None):
                 if (
                     PREFERRED_MIN_DURATION
                     <= c["duration"]
-                    <= 14.0
+                    <= 8.0
                 )
             ]
 
@@ -2362,7 +2435,7 @@ def build_segments(words, language_code=None):
                 # than comma / pause.
                 #
                 # Within the same general linguistic quality,
-                # prefer a duration near 11-12 seconds.
+                # prefer a duration near the 6-second target.
                 # ------------------------------------------------
 
                 boundary_priority = {
@@ -2414,9 +2487,9 @@ def build_segments(words, language_code=None):
                 return preferred[0]["index"]
 
             # ----------------------------------------------------
-            # Secondary range: 5-7 seconds
+            # Secondary range: 3-4 seconds
             #
-            # Only use this when there is no useful 7-14 sec
+            # Only use this when there is no useful 4-8 sec
             # boundary.
             # ----------------------------------------------------
 
@@ -2424,7 +2497,7 @@ def build_segments(words, language_code=None):
                 c
                 for c in candidates
                 if (
-                    5.0
+                    3.0
                     <= c["duration"]
                     <
                     PREFERRED_MIN_DURATION
@@ -2462,14 +2535,14 @@ def build_segments(words, language_code=None):
                 return early[0]["index"]
 
             # ----------------------------------------------------
-            # Last soft range: 14-15 seconds
+            # Last soft range: 8-10 seconds
             # ----------------------------------------------------
 
             late_soft = [
                 c
                 for c in candidates
                 if (
-                    14.0
+                    8.0
                     <
                     c["duration"]
                     <=
@@ -2652,6 +2725,85 @@ def build_segments(words, language_code=None):
                 start_index = boundary + 1
                 continue
 
+            # ----------------------------------------------------
+            # NATURAL-SILENCE EXTENSION FOR UNTERMINATED TEXT
+            #
+            # This path is used when no sentence-ending punctuation
+            # remains in the transcript. Apply the same narrowly
+            # scoped natural-pause exception used by the long-
+            # sentence path before falling back to a hard word cut.
+            #
+            # This is important for front matter, addresses,
+            # copyright notices and other unpunctuated passages.
+            # ----------------------------------------------------
+
+
+            natural_extension_limit = (
+                HARD_MAX_DURATION
+                +
+                NATURAL_EXTENSION_MAX
+            )
+
+            natural_extension_boundary = None
+
+            for candidate_index in range(
+                start_index,
+                len(words) - 1
+            ):
+
+                candidate_duration = duration(
+                    start_index,
+                    candidate_index
+                )
+
+                if candidate_duration <= HARD_MAX_DURATION:
+                    continue
+
+                if candidate_duration > natural_extension_limit:
+                    break
+
+                if pause_after(candidate_index) < STRONG_PAUSE:
+                    continue
+
+                next_word = normalize_word_text(
+                    words[candidate_index + 1]["word"]
+                )
+
+                if (
+                    next_word in CONTINUATION_WORDS
+                    or
+                    next_word in COMMON_PREPOSITIONS
+                    or
+                    next_word in COMMON_ARTICLES
+                ):
+                    continue
+
+                # Require a meaningful amount of speech after the
+                # boundary so we do not create a tiny trailing phrase.
+                trailing_duration = duration(
+                    candidate_index + 1,
+                    len(words) - 1
+                )
+
+                if trailing_duration < 3.0:
+                    continue
+
+                natural_extension_boundary = candidate_index
+                break
+
+            if natural_extension_boundary is not None:
+
+                segment = create_segment(
+                    start_index,
+                    natural_extension_boundary
+                )
+
+                if segment:
+                    segments.append(segment)
+
+                start_index = natural_extension_boundary + 1
+                continue
+
             # Absolute fallback.
             hard_end = start_index
 
@@ -2693,7 +2845,7 @@ def build_segments(words, language_code=None):
         # ========================================================
         # SHORT / NORMAL SENTENCE
         #
-        # Up to SOFT_MAX_DURATION (15 sec), preserve the complete
+        # Up to SOFT_MAX_DURATION (10 sec), preserve the complete
         # sentence. We do not split normal-length sentences just
         # to make them shorter.
         # ========================================================
@@ -2712,25 +2864,25 @@ def build_segments(words, language_code=None):
             continue
 
         # ========================================================
-        # LONG SENTENCE: > 15 sec
+        # LONG SENTENCE: > 10 sec
         #
-        # Before accepting a 15-18 second sentence intact, try
-        # to find a natural internal boundary.
+        # Before accepting a 10-12 second sentence intact, search
+        # up to the hard maximum for a natural internal boundary.
         #
         # This is the important change.
         #
         # Example:
         #
-        #     16.4 second sentence
+        #     11.4 second sentence
         #
-        # If there is a good comma/pause around 8-14 seconds,
-        # split there instead of keeping the entire 16.4 seconds.
+        # If there is a good comma/pause around 4-8 seconds,
+        # split there instead of keeping the entire 11.4 seconds.
         # ========================================================
 
         internal_boundary = choose_boundary(
             start_index,
             sentence_end - 1,
-            SOFT_MAX_DURATION,
+            HARD_MAX_DURATION,
             prefer_early=True
         )
 
@@ -2749,7 +2901,7 @@ def build_segments(words, language_code=None):
             # Accept a natural internal boundary when it gives us
             # a useful first phrase.
             #
-            # 7 sec is the preferred minimum, but we also allow
+            # 4 sec is the preferred minimum, but we also allow
             # a strong grammatical boundary slightly earlier if
             # necessary.
             # ----------------------------------------------------
@@ -2782,11 +2934,11 @@ def build_segments(words, language_code=None):
         # ========================================================
         # NO GOOD INTERNAL BOUNDARY
         #
-        # If the sentence is <= 18 sec, preserve it intact.
+        # If the sentence is <= HARD_MAX_DURATION, preserve it intact.
         #
         # This is important: we should NOT force an unnatural
         # split merely because the sentence is slightly over
-        # 15 seconds.
+        # SOFT_MAX_DURATION seconds.
         # ========================================================
 
         if sentence_duration <= HARD_MAX_DURATION:
@@ -2811,13 +2963,13 @@ def build_segments(words, language_code=None):
         # HOWEVER:
         #
         # Do not create an unnatural tiny trailing phrase just
-        # to obey the 18-second target.
+        # to obey the 12-second hard limit.
         #
         # Example:
         #
         #     "... that I hardly knew which was which."
         #
-        # A boundary after "was" may be close to 18 seconds,
+        # A boundary after "was" may be close to the hard limit,
         # but that would leave:
         #
         #     "which."
@@ -2834,10 +2986,8 @@ def build_segments(words, language_code=None):
         #     "dust."
         #
         # In these situations, allow the complete sentence to
-        # extend slightly beyond the preferred 18-second limit.
+        # extend slightly beyond the 12-second hard limit.
         # ========================================================
-
-        NATURAL_EXTENSION_MAX = 3.0
 
         # --------------------------------------------------------
         # First check whether keeping the complete sentence is
@@ -2978,8 +3128,101 @@ def build_segments(words, language_code=None):
             continue
 
         # --------------------------------------------------------
+        # NATURAL-SILENCE EXTENSION
+        #
+        # If no acceptable boundary exists within the 12-second
+        # hard maximum, allow a strong natural pause up to
+        # NATURAL_EXTENSION_MAX beyond that limit.
+        #
+        # This is an exception, not a new target duration. It
+        # applies only to a genuine silence boundary and only
+        # when the following word is grammatically safe.
+        # --------------------------------------------------------
+
+        natural_extension_candidates = []
+
+        natural_extension_limit = (
+            HARD_MAX_DURATION
+            +
+            NATURAL_EXTENSION_MAX
+        )
+
+        for candidate_index in range(
+            start_index,
+            sentence_end
+        ):
+
+            candidate_duration = duration(
+                start_index,
+                candidate_index
+            )
+
+            if candidate_duration <= HARD_MAX_DURATION:
+                continue
+
+            if candidate_duration > natural_extension_limit:
+                break
+
+            if pause_after(candidate_index) < STRONG_PAUSE:
+                continue
+
+            if candidate_index >= len(words) - 1:
+                continue
+
+            next_word = normalize_word_text(
+                words[candidate_index + 1]["word"]
+            )
+
+            if (
+                next_word in CONTINUATION_WORDS
+                or
+                next_word in COMMON_PREPOSITIONS
+                or
+                next_word in COMMON_ARTICLES
+            ):
+                continue
+
+            trailing_duration = duration(
+                candidate_index + 1,
+                sentence_end
+            )
+
+            if (
+                trailing_duration
+                <
+                MIN_TRAILING_SENTENCE_DURATION
+            ):
+                continue
+
+            natural_extension_candidates.append(
+                candidate_index
+            )
+
+        if natural_extension_candidates:
+
+            # Choose the earliest qualifying natural pause after
+            # the hard maximum, keeping the phrase extension small.
+            natural_extension_boundary = (
+                natural_extension_candidates[0]
+            )
+
+            segment = create_segment(
+                start_index,
+                natural_extension_boundary
+            )
+
+            if segment:
+                segments.append(segment)
+
+            start_index = (
+                natural_extension_boundary + 1
+            )
+
+            continue
+
+        # --------------------------------------------------------
         # No acceptable boundary was found within the normal
-        # range.
+        # range or the natural-silence extension.
         #
         # Before doing an absolute hard split, look slightly
         # farther ahead for a natural boundary.
@@ -3130,7 +3373,7 @@ def build_segments(words, language_code=None):
         if fallback_comma_candidates:
 
             # Prefer a useful phrase duration near the existing
-            # 12-second target. If durations are equally suitable,
+            # 6-second target. If durations are equally suitable,
             # prefer the stronger pause.
             fallback_comma_candidates.sort(
                 key=lambda candidate: (
