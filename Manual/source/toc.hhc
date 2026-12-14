@@ -796,6 +796,10 @@
 				<param name="Local" value="HTML Files/Creating a DTB/Working with Audio/Importing Audio Files.htm">
 				</OBJECT>
 			<LI> <OBJECT type="text/sitemap">
+				<param name="Name" value="Import Audio Using AI">
+				<param name="Local" value="HTML Files\Creating a DTB\Working with Audio\Import Audio Using AI.htm">
+				</OBJECT>
+			<LI> <OBJECT type="text/sitemap">
 				<param name="Name" value="Generating Audio for Pages">
 				<param name="Local" value="HTML Files\Creating a DTB\Working with Audio\Generating audio with TTS.htm">
 				</OBJECT>

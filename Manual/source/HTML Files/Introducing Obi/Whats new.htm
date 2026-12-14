@@ -8,48 +8,64 @@
 
 <h2 id="top">What's New?</h2>
 
-<p>Obi 6.0 beta is upgraded to the .NET 9 framework to keep Obi abreast with new technologies! This release also includes incremental feature additions and performance improvements focused on reducing overall load during navigation and improving application stability.</p>
-<p>Version 6.0 beta will work on Windows 10 and 11. Please use version 5.1 for Windows 7/ Windows 8 and Version 4.8 for Windows Vista.</b>
+<p>Obi 6.0 Beta 2 introduces <b>AI-based Phrase Detection</b>, allowing users to automatically identify and create phrases in audio files using AI-powered transcription. This feature is available through two workflows: while creating a project by importing a CSV file and while importing audio files directly through the Import Audio Files dialog.</p>
 
+<p>The Beta 1 version upgraded  Obi to the .NET 9 framework to keep it abreast with new technologies. The release also included incremental feature additions and performance improvements focused on reducing overall load during navigation and improving application stability.</p>
 
-<h3>Highlights of Obi 6.0 beta release</h3>
+<p>Version 6.0 Beta 2 works on Windows 10 and 11. Please use version 5.1 for Windows 7 and Windows 8, and version 4.8 for Windows Vista.</p>
 
-<p><a href="#NET9_Upgrade">Upgradation to .NET 9 Framework</a></p>
+<h3>Highlights of Obi 6.0 Beta 2</h3>
+
+<p><a href="#AI_Phrase_Detection">AI-Based Phrase Detection</a></p>
+<p>&nbsp;&nbsp;<a href="#AI_CSV_Import">AI Phrase Detection While Creating a Project by Importing a CSV File</a></p>
+<p>&nbsp;&nbsp;<a href="#AI_Audio_Import">AI Phrase Detection While Importing Audio Files</a></p>
+<p><a href="#NET9_Upgrade">Upgrade to .NET 9 Framework</a></p>
+<p><a href="#Recent_Projects">Limit Number of Recent Projects Setting</a></p>
 <p><a href="#TODO_Behaviour">Added Option for Specialized To-Do Behaviour</a></p>
 <p><a href="#CSV_Import">CSV Import Now Supports Section Names with Commas</a></p>
-<p><a href="#Efficiency_Improvement">Improved Efficiency and stability</a></p>
+<p><a href="#Efficiency_Improvement">Improved Efficiency and Stability</a></p>
 
+<h3 id="AI_Phrase_Detection">AI-Based Phrase Detection</h3>
+<p>AI Phrase Detection is available through the following two workflows:</p>
 
+<p>Obi uses locally stored AI transcription models (Whisper and NVIDIA Parakeet) to process audio files directly on your computer. 
+Your audio data is never uploaded to external servers and remains on your computer. This ensures that your audio content stays private while using AI Phrase Detection.</p>
 
-<h4 id="NET9_Upgrade">Upgradation to .NET 9 Framework</h4>
-Obi has been upgraded to the .NET 9 framework to ensure compatibility with the latest technologies. This upgrade also brings several improvements, including reduced startup time, improved user interface responsiveness, and better memory management.
+<h4 id="AI_CSV_Import">AI Phrase Detection While Creating a Project by Importing a CSV File</h4>
+<p>To use AI Phrase Detection during CSV import, enable the <b>Apply phrase detection while creating a project by importing a CSV file</b> option in Preferences under <b>Project Settings &gt; Additional Project Settings</b>.</p>
+<p>During project creation, select <b>AI Phrase Detection</b> when prompted. You can then configure the transcription engine, book language and Whisper model (when applicable) in the Transcription Settings dialog.</p>
+<p>For more information, see <a href="../Creating a DTB/Creating and Working with Projects/Creating a project by importing CSV file.htm">Creating a Project by Importing a CSV File</a>.</p>
 
-<h4 id="TODO_Behaviour">Added Option for Specialized To-Do Behaviour</h4>
-A specialized To-Do behaviour has been added to allow the creation of a small To-Do phrase while recording. This helps users easily identify and check for minor recording glitches.
+<h4 id="AI_Audio_Import">AI Phrase Detection While Importing Audio Files</h4>
+<p>When importing audio files directly, select <b>Phrase Detection using AI</b> in the <b>Import Audio Settings</b> dialog. The <b>Import Audio Using AI</b> dialog will open, allowing you to select the transcription engine, book language and Whisper model (when applicable).</p>
+<p>For more information, see <a href="../Creating a DTB/Working with Audio/Importing Audio Files.htm">Import Audio Settings</a> and <a href="../Creating a DTB/Working with Audio/Import Audio Using AI.htm">Import Audio Using AI</a>.</p>
 
-To enable this feature, select the <b>Create a small phrase when TODO is marked while recording</b> checkbox in <a href="../Exploring the GUI/The Preferences Dialog/Audio Preferences.htm">Audio Preferences</a>.
+<h3 id="NET9_Upgrade">Upgrade to .NET 9 Framework</h3>
+<p>Obi has been upgraded to the .NET 9 framework to ensure compatibility with the latest technologies. This upgrade also brings several improvements, including reduced startup time, improved user interface responsiveness, and better memory management.</p>
 
+<h3 id="Recent_Projects">Limit Number of Recent Projects Setting</h3>
+<p>As the list of recent projects grows, Obi's loading time can increase. To improve Obi's loading performance, users can now limit the number of recent projects displayed.</p>
+<p>To enable this option, select <b>Limit Number of Recent Projects</b> checkbox in <a href="../Exploring the GUI/The Preferences Dialog/Project Preferences.htm">Project Preferences</a>. When enabled, Obi displays a maximum of 10 recent projects.</p>
 
-<h4 id="CSV_Import">CSV Import Now Supports Section Names with Commas</h4>
-CSV import now supports section names that contain commas. To use this feature, encapsulate the section name within double quotes. For example, if the section name is: Chapter 1, Section Name,  it should be written in the CSV file as: "Chapter 1, Section Name".
+<h3 id="TODO_Behaviour">Added Option for Specialized To-Do Behaviour</h3>
+<p>A specialized To-Do behaviour has been added to allow the creation of a small To-Do phrase while recording. This helps users easily identify and check for minor recording glitches.</p>
+<p>To enable this feature, select the <b>Create a small phrase when TODO is marked while recording</b> checkbox in <a href="../Exploring the GUI/The Preferences Dialog/Audio Preferences.htm">Audio Preferences</a>.</p>
 
-<h4 id="Efficiency_Improvement">Improved Efficiency and stability</h4>
-Performance improvements have been made to improve overall efficiency and reduce performance-related issues. These enhancements result in smoother navigation and improved overall stability of Obi.
+<h3 id="CSV_Import">CSV Import Now Supports Section Names with Commas</h3>
+<p>CSV import now supports section names that contain commas. To use this feature, enclose the section name within double quotes.</p>
+<p>For example, if the section name is:</p>
+<p>Chapter 1, Section Name</p>
+<p>it should be written in the CSV file as:</p>
+<p>"Chapter 1, Section Name"</p>
 
-
+<h3 id="Efficiency_Improvement">Improved Efficiency and Stability</h3>
+<p>Performance improvements have been made to improve overall efficiency and reduce performance-related issues. These enhancements result in smoother navigation and improved overall stability of Obi.</p>
 
 <h4>Previous Releases</h4>
-
-<p><a href="Whats new previous 2.htm"> Obi 5.0</a></p>
-<p><a href="Whats new previous 1.htm"> Obi 5.1</a></p>
-
-
+<p><a href="Whats new previous 2.htm">Obi 5.0</a></p>
+<p><a href="Whats new previous 1.htm">Obi 5.1</a></p>
 
 <p><a href="Introducing Obi.htm">Prev</a> | <a href="#top">Top</a> | <a href="Getting Started/Getting Started.htm">Next</a></p>
 
 </BODY>
 </HTML>
-
-
-
-

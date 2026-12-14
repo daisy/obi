@@ -39,11 +39,13 @@ p {font-size:12pt;}
 <li>Import audio files in each section: The files will be imported one by one in the subsequent sections starting from the current section.</li>
 <li>Create a new section for each audio file: Obi will create a new section for each audio file in the list after the current section at the same level. This will also enable three more controls as described later in this topic.</li>
 </ul></li>
-<li>Finally, you have an option to either apply phrase detection on the imported audio or restrict the length of each phrase via the following radio buttons:
-<ul><li>Split phrases on import: Splits phrases if their length exceeds the size mentioned in the edit box Phrase size in minutes.</li>
-<li>Apply phrase detection: Applies phrase detection on the imported audio and splits the phrases at the detected points.</li>
+<li>Finally, you can choose how Obi should divide the imported audio into phrases. Select one of the following radio buttons:
+<ul><li>Split phrases on import: Splits the audio into phrases when their length exceeds the duration specified in the <b>Phrase size in minutes</b> field.</li>
+<li>Phrase detection on imported files: Applies the traditional phrase detection method to the imported audio and splits it into phrases at the detected points.</li>
+<li>Phrase Detection using AI: Uses AI-based phrase detection to analyse the imported audio, identify phrase boundaries, and split the audio into phrases at those points. Select this option when you want Obi to use AI to determine where phrases should be divided.</li>
 </ul></li>
 <li>Click on the <b>OK</b> button.</li>
+<li>If you selected <b>Phrase Detection using AI</b>, the <a href="Import Audio Using AI.htm">Import Audio Using AI</a> dialog will open. In this dialog, select the transcription engine and book language. If the selected engine supports Whisper, you can also choose the Whisper model to use. Click the <b>Start</b> button to begin transcription and continue with the audio import.</li>
  </ol></p>
 
 <p>The files will be imported in the same order as they appear in the list of selected files in the Import audio file settings dialog. So, it is important to check and correct their order before starting the import process.</p>
@@ -75,7 +77,7 @@ p {font-size:12pt;}
 
 <p><a href="On-the-fly Phrase Detection.htm">Prev</a> |
 <a href="#top">Top</a> |
-<a href="Generating audio with TTS.htm">Next</a></p>
+<a href="Import Audio Using AI.htm">Next</a></p>
 
 </body>
  

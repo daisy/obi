@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="windows-1252">
+<title>Import Audio Using AI</title>
+<style>
+h1 {font-size:16pt;}
+h2 {font-size:14pt;}
+h3 {font-size:13pt;}
+h4 {font-size:12pt;}
+p, li {font-size:12pt;}
+</style>
+</head>
+<body>
+<a name="top"></a>
+<h1>Import Audio Using AI</h1>
+<p>Obi provides an AI-powered option to transcribe audio files and automatically detect phrases based on the transcription. The <b>Import Audio Using AI</b> dialog allows you to select the transcription engine, specify the book language, and configure the transcription settings before starting the process.</p>
+<p><img src="../../images/import_audio_using_AI.png"  alt="Import Audio Using AI dialog" /></p>
+
+<h2>Select Transcription Engine</h2>
+<p>Select the AI transcription engine you want Obi to use for processing the audio files.</p>
+<ul>
+<li><b>Whisper:</b> Uses OpenAI's Whisper speech recognition models for audio transcription.</li>
+<li><b>Parakeet:</b> Uses NVIDIA's Parakeet speech recognition model for audio transcription.</li>
+</ul>
+<p>The available settings may vary depending on the selected transcription engine.</p>
+
+<h2>Book Language</h2>
+<p>Select the language spoken in the audio files. Selecting the correct language helps the transcription engine recognise the speech accurately.</p>
+
+<h2>Select Whisper Model</h2>
+<p>When <b>Whisper</b> is selected as the transcription engine, you can choose which Whisper model to use for transcription. The available models are:</p>
+<ul>
+<li><b>Small:</b> Offers faster processing with relatively lower resource requirements.</li>
+<li><b>Medium:</b> Provides a balance between processing speed and transcription accuracy.</li>
+<li><b>Large:</b> Offers higher transcription accuracy but generally requires more processing time and system resources.</li>
+</ul>
+<p>This option is applicable only when Whisper is selected. It is disabled when Parakeet is selected.</p>
+
+<h2>Progress Bar and Log</h2>
+<p>The progress bar indicates the progress of the transcription and audio import process.</p>
+<p>The log area displays information about the ongoing operation, including processing messages and other relevant details. You can use this information to follow the progress of the task.</p>
+
+<h2>Starting the Process</h2>
+<p>After selecting the transcription engine, book language, and Whisper model (if applicable), click <b>Start</b> to begin processing.</p>
+<p>Obi will transcribe the audio files using the selected engine and use the transcription results to automatically identify phrases. Once processing is complete, the audio files will be imported into Obi, with phrases created according to the detected speech.</p>
+<p><b>Note:</b> The generated transcription is used internally for phrase detection. The transcription text itself is not displayed in Obi.</p>
+
+<h2>Cancelling the Process</h2>
+<p>Click <b>Cancel</b> to stop the ongoing operation if you no longer want to continue with the transcription and import process.</p>
+
+<h2>Related Topics</h2>
+<a href="../Working with Phrases/Auto-splitting using Phrase Detection.htm">Auto-splitting using Phrase Detection</a>
+<br><a href="Editing the Audio.htm">Editing Audio</a>
+<br><a href="Importing Audio Files.htm">Importing Audio Files</a>
+<br><a href="Working with Audio.htm">Working with Audio</a>
+</p>
+
+<p><a href="Importing Audio Files.htm">Prev</a> |
+<a href="#top">Top</a> |
+<a href="Generating audio with TTS.htm">Next</a></p>
+</body>
+</html>
