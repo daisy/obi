@@ -177,28 +177,28 @@ internal class Program
 
     public static void StartASPCoreJREInstallOptionally()
     {
-        //if (!IsASPCoreAlreadyInstalled() && IsJREAlreadyInstalled())
-        //{
-        //    try
-        //    {
-        //        System.Media.SystemSounds.Exclamation.Play(); // audio clue to alert.
-        //        if (MessageBox.Show("Obi will need to install ASP.NET Core 9.0 Runtime. Press yes to install it from Obi Download And Installation page.", "ASP.NET Core 9.0 Installation?", MessageBoxButtons.YesNo, MessageBoxIcon.Question)
-        //            == DialogResult.Yes)
-        //        {
+        if (!IsASPCoreAlreadyInstalled() && IsJREAlreadyInstalled())
+        {
+            try
+            {
+                System.Media.SystemSounds.Exclamation.Play(); // audio clue to alert.
+                if (MessageBox.Show("Obi will need to install ASP.NET Core 9.0 Runtime. Press yes to install it from Obi Download And Installation page.", "ASP.NET Core 9.0 Installation?", MessageBoxButtons.YesNo, MessageBoxIcon.Question)
+                    == DialogResult.Yes)
+                {
 
-        //            string JREDownloadLink = "https://daisy.org/activities/software/obi/download-and-installation";
+                    string JREDownloadLink = "https://daisy.org/activities/software/obi/download-and-installation";
 
-        //            Process.Start("explorer.exe", JREDownloadLink);
-        //        }
-        //    }
-        //    catch (System.Exception ex)
-        //    {
-        //        MessageBox.Show("Error in opening Download And Installation page of Obi . Please downlaod and install ASP.NET Core 9.0 Runtime from Obi Download And Installation page after installation of Obi is complete" + "\n\n" + ex.ToString());
-        //    }
+                    Process.Start("explorer.exe", JREDownloadLink);
+                }
+            }
+            catch (System.Exception ex)
+            {
+                MessageBox.Show("Error in opening Download And Installation page of Obi . Please downlaod and install ASP.NET Core 9.0 Runtime from Obi Download And Installation page after installation of Obi is complete" + "\n\n" + ex.ToString());
+            }
 
-        //}
-     //   else if (!IsJREAlreadyInstalled() && IsASPCoreAlreadyInstalled())
-        if (!IsJREAlreadyInstalled())
+        }
+        else if (!IsJREAlreadyInstalled() && IsASPCoreAlreadyInstalled())
+            //if (!IsJREAlreadyInstalled())
         {
             //File.AppendAllText(logPath, "Java Runtime is now installed. \n");
             try
@@ -223,27 +223,27 @@ internal class Program
                 MessageBox.Show("Error in opening Download And Installation page of Obi . Please downlaod and install Java runtime environment (JRE Version 6) from Obi Download And Installation page after installation of Obi is complete" + "\n\n" + ex.ToString());
             }
         }
-        //else if (!IsJREAlreadyInstalled() && !IsASPCoreAlreadyInstalled())
-        //{
-        //    try
-        //    {
+        else if (!IsJREAlreadyInstalled() && !IsASPCoreAlreadyInstalled())
+        {
+            try
+            {
 
-        //        System.Media.SystemSounds.Exclamation.Play(); // audio clue to alert.
-        //        if (MessageBox.Show("Obi will need ASP.NET Core 9.0 Runtime & Java runtime environment (JRE Version 6) installed on this computer. Press yes to install it from Obi Downlaod and Installation page.", "ASP.NET Core And JRE installation?", MessageBoxButtons.YesNo, MessageBoxIcon.Question)
-        //            == DialogResult.Yes)
-        //        {
+                System.Media.SystemSounds.Exclamation.Play(); // audio clue to alert.
+                if (MessageBox.Show("Obi will need ASP.NET Core 9.0 Runtime & Java runtime environment (JRE Version 6) installed on this computer. Press yes to install it from Obi Downlaod and Installation page.", "ASP.NET Core And JRE installation?", MessageBoxButtons.YesNo, MessageBoxIcon.Question)
+                    == DialogResult.Yes)
+                {
 
-        //            string JREDownloadLink = "https://daisy.org/activities/software/obi/download-and-installation";
+                    string JREDownloadLink = "https://daisy.org/activities/software/obi/download-and-installation";
 
 
-        //            Process.Start("explorer.exe", JREDownloadLink);
-        //        }
-        //    }
-        //    catch (System.Exception ex)
-        //    {
-        //        MessageBox.Show("Error in opening Download And Installation page of Obi . Please downlaod and install ASP.NET Core 9.0 Runtime & Java runtime environment (JRE Version 6) from Obi Download And Installation page after installation of Obi is complete" + "\n\n" + ex.ToString());
-        //    }
-        //}
+                    Process.Start("explorer.exe", JREDownloadLink);
+                }
+            }
+            catch (System.Exception ex)
+            {
+                MessageBox.Show("Error in opening Download And Installation page of Obi . Please downlaod and install ASP.NET Core 9.0 Runtime & Java runtime environment (JRE Version 6) from Obi Download And Installation page after installation of Obi is complete" + "\n\n" + ex.ToString());
+            }
+        }
     }
 
     private static bool IsASPCoreAlreadyInstalled()
